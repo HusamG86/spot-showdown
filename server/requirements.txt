@@ -1,0 +1,3 @@
+# Spot Showdown relay: Python standard library only, so there is nothing to
+# install. This file exists because Render's Python build step expects a
+# dependency manifest (`pip install -r requirements.txt`).

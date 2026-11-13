@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080c1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Spot Showdown</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="240" height="426" tabindex="0" role="application" aria-label="Spot Showdown pixel penalty game" aria-describedby="game-help"></canvas>
+  <p id="game-help" class="sr-only">Penalty shootout game. Use left, up, and right arrow keys or number keys 1, 2, and 3 to choose left, center, or right. Space or Enter confirms. Escape pauses or goes back. On touch screens, tap the large on-screen buttons.</p>
+</div>
+<div id="boot">LOADING...</div>
+<script src="pixel.js"></script>
+<script src="audio.js"></script>
+<script src="version.js"></script>
+<script src="progress.js"></script>
+<script src="core.js"></script>
+<script src="menu.js"></script>
+<script src="extra.js"></script>
+<script src="rules.js"></script>
+<script src="match.js"></script>
+<script src="matchdraw.js"></script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

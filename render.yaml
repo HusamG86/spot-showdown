@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: spot-showdown-relay
+    runtime: python
+    plan: free
+    rootDir: server
+    # The relay has no third-party dependencies; this keeps Render's Python
+    # build step happy (buildCommand is required for non-Docker services).
+    buildCommand: pip install -r requirements.txt
+    startCommand: python multiplayer_server.py
+    healthCheckPath: /health
+    envVars:
+      # Render terminates TLS in front of the relay: rate-limit by the real client address.
+      - key: TRUST_PROXY
+        value: "1"

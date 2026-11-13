@@ -1,0 +1,21 @@
+# Signing material: NEVER commit these. Anyone who has the keystore can sign
+# updates as you. If one was ever pushed, treat the key as compromised.
+keystore/
+*.jks
+*.keystore
+*.p12
+*.idsig
+
+# Build output
+build/
+dist/
+*.apk
+*.aab
+*.zip
+
+# Tooling and caches
+__pycache__/
+*.pyc
+.superpowers/
+node_modules/
+.env

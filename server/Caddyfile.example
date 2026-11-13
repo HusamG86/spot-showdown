@@ -1,0 +1,7 @@
+# Copy to Caddyfile, replace the hostname, then run: caddy run
+# Caddy obtains and renews TLS certificates automatically and proxies WebSocket
+# upgrades, so the relay can stay bound to loopback.
+relay.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8765
+}
