@@ -19,3 +19,14 @@ __pycache__/
 .superpowers/
 node_modules/
 .env
+
+# Local Android SDK configuration (machine-specific; never commit)
+local.properties
+
+# Gradle / IDE caches and local state
+.gradle/
+.idea/
+*.iml
+gradle/gradle-daemon-jvm.properties
+android/release/
+.kotlin/

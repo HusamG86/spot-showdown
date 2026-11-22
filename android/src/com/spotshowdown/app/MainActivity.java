@@ -1,5 +1,6 @@
 package com.spotshowdown.app;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -13,25 +14,30 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.util.Log;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebChromeClient.FileChooserParams;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.RelativeLayout;
 import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
+@SuppressWarnings("all")
 public class MainActivity extends Activity {
 
     private static final String TAG = "SpotShowdown";
@@ -39,6 +45,7 @@ public class MainActivity extends Activity {
     private static final String PREFS_KEY = "data";
 
     private WebView web;
+    private View adViewInstance;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingBackupJson;
     private long lastRendererRestart = 0;
@@ -53,22 +60,123 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(8, 12, 28));
         getWindow().setNavigationBarColor(Color.rgb(8, 12, 28));
 
+        RelativeLayout rootLayout = new RelativeLayout(this);
+        rootLayout.setBackgroundColor(Color.rgb(8, 12, 28));
+
         web = createWebView();
-        setContentView(web);
+        adViewInstance = createAdBanner();
+
+        RelativeLayout.LayoutParams webParams = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT);
+
+        if (adViewInstance != null) {
+            int adBarId = View.generateViewId();
+            adViewInstance.setId(adBarId);
+            int adHeightPx = (int) (50 * getResources().getDisplayMetrics().density);
+            RelativeLayout.LayoutParams adParams = new RelativeLayout.LayoutParams(
+                    RelativeLayout.LayoutParams.MATCH_PARENT, adHeightPx);
+            adParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            adParams.addRule(RelativeLayout.CENTER_HORIZONTAL);
+            rootLayout.addView(adViewInstance, adParams);
+
+            webParams.addRule(RelativeLayout.ABOVE, adBarId);
+            webParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        } else {
+            webParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+            webParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        }
+
+        rootLayout.addView(web, webParams);
+        setContentView(rootLayout);
         hideSystemUi();
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    this::handleBackPress
+            );
+        }
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
+    private View createAdBanner() {
+        // First try loading Google Mobile Ads SDK dynamically if available
+        try {
+            Class<?> mobileAdsClass = Class.forName("com.google.android.gms.ads.MobileAds");
+            mobileAdsClass.getMethod("initialize", Context.class).invoke(null, this);
+
+            Class<?> adViewClass = Class.forName("com.google.android.gms.ads.AdView");
+            Object adView = adViewClass.getConstructor(Context.class).newInstance(this);
+
+            Class<?> adSizeClass = Class.forName("com.google.android.gms.ads.AdSize");
+            Object bannerSize = adSizeClass.getField("BANNER").get(null);
+            adViewClass.getMethod("setAdSize", adSizeClass).invoke(adView, bannerSize);
+
+            // User's Real Google AdMob Banner Ad Unit ID
+            adViewClass.getMethod("setAdUnitId", String.class).invoke(adView, "ca-app-pub-7760735354454539/4200295882");
+
+            Class<?> adRequestBuilderClass = Class.forName("com.google.android.gms.ads.AdRequest$Builder");
+            Object builder = adRequestBuilderClass.getConstructor().newInstance();
+            Object adRequest = adRequestBuilderClass.getMethod("build").invoke(builder);
+
+            Class<?> adRequestClass = Class.forName("com.google.android.gms.ads.AdRequest");
+            adViewClass.getMethod("loadAd", adRequestClass).invoke(adView, adRequest);
+
+            return (View) adView;
+        } catch (Exception e) {
+            Log.i(TAG, "Native Google Mobile Ads SDK not bundled; using Google Ad web container fallback", e);
+        }
+
+        // Fallback: Create web-based Google Ad banner container using publisher ID ca-pub-7760735354454539
+        WebView adWeb = new WebView(this);
+        adWeb.setBackgroundColor(Color.rgb(8, 12, 28));
+        WebSettings s = adWeb.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        adWeb.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
+                    startActivity(intent);
+                } catch (Exception ignored) {}
+                return true;
+            }
+        });
+
+        String html = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+                + "<style>"
+                + "body { margin: 0; padding: 0; background-color: #080c1c; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; font-family: -apple-system, sans-serif; }"
+                + "</style>"
+                + "<script async src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7760735354454539' crossorigin='anonymous'></script>"
+                + "</head><body>"
+                + "<ins class='adsbygoogle'"
+                + "     style='display:inline-block;width:320px;height:50px'"
+                + "     data-ad-client='ca-pub-7760735354454539'"
+                + "     data-ad-slot='4200295882'></ins>"
+                + "<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>"
+                + "</body></html>";
+
+        adWeb.loadDataWithBaseURL("https://google.com", html, "text/html", "UTF-8", null);
+        return adWeb;
+    }
+
+    private void callAdViewMethod(String methodName) {
+        if (adViewInstance != null) {
+            try {
+                adViewInstance.getClass().getMethod(methodName).invoke(adViewInstance);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
     private WebView createWebView() {
         WebView view = new WebView(this);
         view.setBackgroundColor(Color.rgb(8, 12, 28));
         view.setLongClickable(false);
         view.setHapticFeedbackEnabled(false);
-        view.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                return true;
-            }
-        });
+        view.setOnLongClickListener(ignored -> true);
 
         WebSettings s = view.getSettings();
         s.setJavaScriptEnabled(true);
@@ -84,14 +192,17 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setBlockNetworkLoads(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            s.setSafeBrowsingEnabled(false);
-        }
+        s.setSafeBrowsingEnabled(false);
 
         view.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 // Network access is used only by the explicit online room feature; never navigate away from bundled assets.
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
                 return true;
             }
 
@@ -107,11 +218,8 @@ public class MainActivity extends Activity {
                     Log.e(TAG, "main frame load error");
                     if (!pageRetried) {
                         pageRetried = true;
-                        v.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (web == v) v.reload();
-                            }
+                        v.postDelayed(() -> {
+                            if (web == v) v.reload();
                         }, 500);
                     } else {
                         Toast.makeText(MainActivity.this, "Could not load game assets", Toast.LENGTH_LONG).show();
@@ -176,44 +284,55 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == SAVE_BACKUP_REQUEST) {
-            String json = pendingBackupJson;
-            pendingBackupJson = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null && json != null) {
-                try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
-                    if (out != null) {
-                        out.write(json.getBytes(StandardCharsets.UTF_8));
-                        out.flush();
-                        Toast.makeText(this, "Backup saved", Toast.LENGTH_SHORT).show();
+        switch (requestCode) {
+            case SAVE_BACKUP_REQUEST: {
+                String json = pendingBackupJson;
+                pendingBackupJson = null;
+                if (resultCode == RESULT_OK && data != null && data.getData() != null && json != null) {
+                    try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                        if (out != null) {
+                            out.write(json.getBytes(StandardCharsets.UTF_8));
+                            out.flush();
+                            Toast.makeText(this, "Backup saved", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "saveBackup failed", e);
+                        Toast.makeText(this, "Could not save backup file", Toast.LENGTH_SHORT).show();
                     }
-                } catch (Exception e) {
-                    Log.w(TAG, "saveBackup failed", e);
-                    Toast.makeText(this, "Could not save backup file", Toast.LENGTH_SHORT).show();
                 }
+                return;
             }
-            return;
-        }
-        if (requestCode == FILE_CHOOSER_REQUEST) {
-            if (filePathCallback != null) {
-                Uri[] results = resultCode == RESULT_OK && data != null && data.getData() != null
-                        ? new Uri[] { data.getData() } : null;
-                filePathCallback.onReceiveValue(results);
-                filePathCallback = null;
+            case FILE_CHOOSER_REQUEST: {
+                if (filePathCallback != null) {
+                    Uri[] results = resultCode == RESULT_OK && data != null && data.getData() != null
+                            ? new Uri[] { data.getData() } : null;
+                    filePathCallback.onReceiveValue(results);
+                    filePathCallback = null;
+                }
+                return;
             }
-            return;
+            default:
+                super.onActivityResult(requestCode, resultCode, data);
         }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void hideSystemUi() {
-        View decor = getWindow().getDecorView();
-        decor.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            decor.setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
     }
 
     @Override
@@ -222,26 +341,28 @@ public class MainActivity extends Activity {
         if (hasFocus) hideSystemUi();
     }
 
-    @Override
-    public void onBackPressed() {
+    private void handleBackPress() {
         if (web == null) {
-            super.onBackPressed();
+            finish();
             return;
         }
         web.evaluateJavascript(
                 "(window.SS && SS.androidBack) ? String(SS.androidBack()) : 'false'",
-                new ValueCallback<String>() {
-                    @Override
-                    public void onReceiveValue(String value) {
-                        boolean handled = value != null && value.indexOf("true") >= 0;
-                        if (!handled) finish();
-                    }
+                value -> {
+                    boolean handled = value != null && value.contains("true");
+                    if (!handled) finish();
                 });
+    }
+
+    @Override
+    public void onBackPressed() {
+        handleBackPress();
     }
 
     @Override
     protected void onPause() {
         if (web != null) web.onPause();
+        callAdViewMethod("pause");
         super.onPause();
     }
 
@@ -249,6 +370,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        callAdViewMethod("resume");
         hideSystemUi();
     }
 
@@ -263,19 +385,18 @@ public class MainActivity extends Activity {
             web.destroy();
             web = null;
         }
+        callAdViewMethod("destroy");
+        adViewInstance = null;
         super.onDestroy();
     }
 
     private void shareBackupFallback(final String json) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                Intent send = new Intent(Intent.ACTION_SEND);
-                send.setType("application/json");
-                send.putExtra(Intent.EXTRA_SUBJECT, "Spot Showdown backup");
-                send.putExtra(Intent.EXTRA_TEXT, json);
-                startActivity(Intent.createChooser(send, "Save or share backup"));
-            }
+        runOnUiThread(() -> {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/json");
+            send.putExtra(Intent.EXTRA_SUBJECT, "Spot Showdown backup");
+            send.putExtra(Intent.EXTRA_TEXT, json);
+            startActivity(Intent.createChooser(send, "Save or share backup"));
         });
     }
 
@@ -297,20 +418,17 @@ public class MainActivity extends Activity {
         public void saveBackup(String json) {
             if (json == null || json.length() > 100000) return;
             final String value = json;
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    pendingBackupJson = value;
-                    Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                    create.addCategory(Intent.CATEGORY_OPENABLE);
-                    create.setType("application/json");
-                    create.putExtra(Intent.EXTRA_TITLE, "spot-showdown-backup.json");
-                    try {
-                        startActivityForResult(create, SAVE_BACKUP_REQUEST);
-                    } catch (Exception e) {
-                        pendingBackupJson = null;
-                        shareBackupFallback(value);
-                    }
+            runOnUiThread(() -> {
+                pendingBackupJson = value;
+                Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                create.addCategory(Intent.CATEGORY_OPENABLE);
+                create.setType("application/json");
+                create.putExtra(Intent.EXTRA_TITLE, "spot-showdown-backup.json");
+                try {
+                    startActivityForResult(create, SAVE_BACKUP_REQUEST);
+                } catch (Exception e) {
+                    pendingBackupJson = null;
+                    shareBackupFallback(value);
                 }
             });
         }
@@ -323,12 +441,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setKeepScreenOn(final boolean on) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                }
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
 
@@ -336,17 +451,14 @@ public class MainActivity extends Activity {
         public void copyText(String text) {
             if (text == null) return;
             final String value = text.length() > 200 ? text.substring(0, 200) : text;
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (clipboard != null) {
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Spot Showdown", value));
-                        }
-                    } catch (Exception e) {
-                        Log.w(TAG, "copy failed", e);
+            runOnUiThread(() -> {
+                try {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Spot Showdown", value));
                     }
+                } catch (Exception e) {
+                    Log.w(TAG, "copy failed", e);
                 }
             });
         }
@@ -354,27 +466,33 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void vibrate(int ms) {
             try {
-                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                Vibrator v;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VibratorManager vibratorManager = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    v = vibratorManager != null ? vibratorManager.getDefaultVibrator() : null;
+                } else {
+                    v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
                 if (v == null || !v.hasVibrator()) return;
                 int len = Math.max(1, Math.min(ms, 80));
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    v.vibrate(VibrationEffect.createOneShot(len, VibrationEffect.DEFAULT_AMPLITUDE));
-                } else {
-                    v.vibrate(len);
-                }
+                v.vibrate(VibrationEffect.createOneShot(len, VibrationEffect.DEFAULT_AMPLITUDE));
             } catch (Exception e) {
                 Log.w(TAG, "vibrate failed", e);
             }
         }
 
         @JavascriptInterface
-        public void exit() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    finish();
+        public void setAdVisible(final boolean visible) {
+            runOnUiThread(() -> {
+                if (adViewInstance != null) {
+                    adViewInstance.setVisibility(visible ? View.VISIBLE : View.GONE);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void exit() {
+            runOnUiThread(MainActivity.this::finish);
         }
     }
 }

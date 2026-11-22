@@ -189,15 +189,21 @@
   };
 
   function textWidth(str, scale) {
+    if (window.SS && typeof window.SS.t === "function") {
+      str = window.SS.t(str);
+    }
     scale = scale || 1;
-    if (!str.length) return 0;
+    if (!str || !str.length) return 0;
     return (str.length * 6 - 1) * scale;
   }
 
   function drawText(ctx, str, x, y, scale, color, style) {
+    if (window.SS && typeof window.SS.t === "function") {
+      str = window.SS.t(str);
+    }
     scale = scale || 1;
     style = style || {};
-    str = String(str).toUpperCase();
+    str = String(str || "").toUpperCase();
     x = Math.round(x); y = Math.round(y);
     if (style.align === "center") x = Math.round(x - textWidth(str, scale) / 2);
     else if (style.align === "right") x = Math.round(x - textWidth(str, scale));
