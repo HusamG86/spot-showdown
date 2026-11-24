@@ -5,6 +5,13 @@ plugins {
 tasks.register('stageAssets', Copy) {
     from '../web'
     into layout.buildDirectory.dir('staged-assets/www')
+    doLast {
+        def manifest = file('AndroidManifest.xml').text
+        def name = (manifest =~ /android:versionName="([^"]+)"/)[0][1]
+        def code = (manifest =~ /android:versionCode="([^"]+)"/)[0][1]
+        layout.buildDirectory.file('staged-assets/www/version.js').get().asFile.text =
+            "window.SS_VERSION = window.SS_VERSION || { name: \"$name\", code: $code };\n"
+    }
 }
 
 android {
