@@ -63,7 +63,7 @@
       const bounce = Math.abs(Math.sin(phase));
       const by = 68 - bounce * 24;
       const shadowW = Math.round(26 - bounce * 10);
-      PX.rect(ctx, Math.round(120 - shadowW / 2), 88, shadowW, 2, "rgba(0,0,0,0.42)");
+      PX.rect(ctx, Math.round(120 - shadowW / 2), 88, shadowW, 2, "#040710");
       drawBall(ctx, 120, by, 8, now / 220);
       if (bounce < 0.12) {
         // tiny turf impact sparks when ball hits ground

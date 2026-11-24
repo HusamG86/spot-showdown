@@ -218,7 +218,7 @@
       const gx = x + w / 2 - 46, gy = y + 6;
       PX.rect(ctx, gx, gy, 92, 30, "rgba(0,0,0,0.35)");
       PX.frame(ctx, gx, gy, 92, 30, "#dfe8ff", 1);
-      for (let i = 1; i < 6; i++) PX.rect(ctx, gx + i * 15, gy + 1, 1, 28, "rgba(255,255,255,0.16)");
+      for (let i = 1; i < 6; i++) PX.rect(ctx, gx + i * 15, gy + 1, 1, 28, C.line);
       for (let i = 0; i < 5; i++) {
         PX.rect(ctx, x + 22 + i * 20, y + h - 16, 10, 6, i < 3 ? C.gold : "#ffffff");
         if (i >= 3) PX.frame(ctx, x + 22 + i * 20, y + h - 16, 10, 6, C.muted, 1);
