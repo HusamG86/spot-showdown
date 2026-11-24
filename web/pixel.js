@@ -293,21 +293,21 @@
     ],
     ball: [
       "..###..",
-      ".#.#.#.",
-      "#..#..#",
+      ".#####.",
       "###.###",
-      "#..#..#",
-      ".#.#.#.",
+      "###.###",
+      "###.###",
+      ".#####.",
       "..###.."
     ],
     trophy: [
-      "#######",
-      "#.#.#.#",
+      ".#####.",
       ".#####.",
       "..###..",
       "..###..",
       "...#...",
-      ".#####."
+      ".#####.",
+      "......."
     ],
     shirt: [
       ".##.##.",
@@ -439,7 +439,7 @@
     r = Math.max(2, Math.round(r));
     const spin = spinAngle || 0;
     PX.circle(ctx, cx + 1, cy + 1, r + 1, "#040710");
-    PX.circle(ctx, cx, cy, r + 1, "#1a2233");
+    PX.circle(ctx, cx, cy, r + 1, "#040710");
     PX.circle(ctx, cx, cy, r, C.white);
     // Crescent bottom-right shading for 3D spherical volume
     for (let a = 0; a < 10; a++) {
