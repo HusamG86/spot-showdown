@@ -438,15 +438,15 @@
     cx = Math.round(cx); cy = Math.round(cy);
     r = Math.max(2, Math.round(r));
     const spin = spinAngle || 0;
-    PX.circle(ctx, cx + 1, cy + 2, r + 1, "rgba(0,0,0,0.48)");
-    PX.circle(ctx, cx, cy, r + 1, "#1e2b3e");
+    PX.circle(ctx, cx + 1, cy + 1, r + 1, "#040710");
+    PX.circle(ctx, cx, cy, r + 1, "#1a2233");
     PX.circle(ctx, cx, cy, r, C.white);
     // Crescent bottom-right shading for 3D spherical volume
     for (let a = 0; a < 10; a++) {
       const th = 0.2 + (a / 10) * 1.5;
-      PX.px(ctx, cx + Math.cos(th) * (r - 0.4), cy + Math.sin(th) * (r - 0.4), "#c7d4ea");
+      PX.px(ctx, cx + Math.cos(th) * (r - 0.4), cy + Math.sin(th) * (r - 0.4), "#dfe7f8");
     }
-    const patch = "#2b394f", seam = "#7d8da8";
+    const patch = "#1a2233", seam = C.steel;
     const offX = Math.round(Math.cos(spin) * Math.max(1, r * 0.28));
     const offY = Math.round(Math.sin(spin) * Math.max(1, r * 0.22));
     if (r >= 6) {
