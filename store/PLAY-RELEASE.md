@@ -9,7 +9,7 @@ against the built artifact, `android/AndroidManifest.xml` and
 | Field | Value |
 | --- | --- |
 | Bundle | `dist/SpotShowdown-1.9.aab` |
-| SHA-256 | `ba3b88ec4dc07bb3fffa0d07a2df2b87146a914d352957a159620c7fce09f422` |
+| SHA-256 | `3dc9918ccb7632e9a8be658623396a16133b72aa411a01e9daa099648a361fae` |
 | Version | 1.9 (versionCode 10) |
 | Package | `com.spotshowdown.app` |
 | minSdk / targetSdk | 26 / 36 |
