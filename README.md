@@ -8,10 +8,10 @@ A pixel-art penalty shootout game for Android and the web. Play offline against 
 
 ## Install the APK
 
-The signed release target is `dist/SpotShowdown-1.10.apk`:
+The signed release target is `dist/SpotShowdown-1.11.apk`:
 
 ```
-dist/SpotShowdown-1.10.apk
+dist/SpotShowdown-1.11.apk
 ```
 
 1. Copy the APK to your Android phone (USB, cloud drive, messaging app to yourself — anything).
@@ -22,7 +22,7 @@ dist/SpotShowdown-1.10.apk
 Or with a USB cable and developer tools:
 
 ```powershell
-adb install -r "dist/SpotShowdown-1.10.apk"
+adb install -r "dist/SpotShowdown-1.11.apk"
 ```
 
 **Requirements:** Android 8.0 (API 26) or newer. Portrait phone.

@@ -7,7 +7,7 @@
  */
 (function () {
   "use strict";
-  const CACHE_NAME = "spot-showdown-v1.10";
+  const CACHE_NAME = "spot-showdown-v1.11";
   const ASSETS = [
     "./",
     "./index.html",
