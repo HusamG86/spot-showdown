@@ -24,8 +24,8 @@ android {
         minSdk 26
         //noinspection ExpiredTargetSdkVersion,OldTargetApi,GradleDependency
         targetSdk 36
-        versionCode 9
-        versionName "1.8"
+        versionCode 10
+        versionName "1.9"
     }
 
     buildTypes {
@@ -56,7 +56,6 @@ tasks.named('preBuild').configure {
 
 dependencies {
     //noinspection GradleDependency
-    implementation 'com.google.android.gms:play-services-ads:23.6.0'
-    //noinspection GradleDependency
-    implementation 'com.google.android.gms:play-services-games-v2:20.1.2'
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

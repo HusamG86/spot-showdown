@@ -2,16 +2,16 @@
 
 **ONE SPOT. ONE SHOT. ONE WINNER.**
 
-A pixel-art penalty shootout game for Android and the web. Play offline against CPU opponents with their own habits, battle through a 3-round knockout Cup, take the Daily Challenge, pass-and-play on one phone, or go online: **host a public game anyone can join, hit Quick Match, or share a private code**. Trophies unlock new kits. No accounts or ads.
+A pixel-art penalty shootout game for Android and the web. Play offline against CPU opponents with their own habits, battle through a 3-round knockout Cup, take the Daily Challenge, pass-and-play on one phone, or go online: **host a public game anyone can join, hit Quick Match, or share a private code**. Trophies unlock new kits. No accounts; one AdMob banner keeps it free.
 
 ![title](screenshots/title.jpg)
 
 ## Install the APK
 
-The signed release target is `dist/SpotShowdown-1.4.apk`:
+The signed release target is `dist/SpotShowdown-1.9.apk`:
 
 ```
-dist/SpotShowdown-1.4.apk
+dist/SpotShowdown-1.9.apk
 ```
 
 1. Copy the APK to your Android phone (USB, cloud drive, messaging app to yourself — anything).
@@ -22,12 +22,12 @@ dist/SpotShowdown-1.4.apk
 Or with a USB cable and developer tools:
 
 ```powershell
-adb install -r "dist/SpotShowdown-1.4.apk"
+adb install -r "dist/SpotShowdown-1.9.apk"
 ```
 
 **Requirements:** Android 8.0 (API 26) or newer. Portrait phone.
 
-**Permissions:** `VIBRATE` and `INTERNET`. Network access is used only when you choose Online and connect to the configured multiplayer relay. The app does not collect analytics or keep room data after the room closes.
+**Permissions:** `VIBRATE` and `INTERNET`. Network access is used by the AdMob banner and, only when you choose Online, the configured multiplayer relay. The app does not collect analytics or keep room data after the room closes.
 Progress is stored locally (SharedPreferences, with localStorage as a fallback).
 Use Settings → Export Data to save a `.json` backup file via the Android system file picker, or Import Backup File to restore it on another device.
 

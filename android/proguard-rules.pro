@@ -13,3 +13,6 @@
 -keep class com.google.android.gms.ads.AdRequest { *; }
 -keep class com.google.android.gms.ads.AdRequest$Builder { *; }
 
+# Keep the UMP consent API used via reflection
+-keep class com.google.android.ump.** { *; }
+

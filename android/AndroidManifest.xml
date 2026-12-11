@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="com.spotshowdown.app"
-    android:versionCode="9"
-    android:versionName="1.8">
+    android:versionCode="10"
+    android:versionName="1.9">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" tools:ignore="UsesMinSdkAttributes,GradleOverrides,OldTargetApi,ExpiredTargetSdkVersion" />
 
@@ -26,11 +26,6 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-7760735354454539~8738306691" />
-
-        <!-- Google Play Games Services App ID -->
-        <meta-data
-            android:name="com.google.android.gms.games.APP_ID"
-            android:value="@string/game_services_project_id" />
 
         <activity
             android:name=".MainActivity"

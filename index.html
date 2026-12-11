@@ -1,35 +1,94 @@
-# Privacy Policy
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spot Showdown — Privacy Policy</title>
+  <style>
+    body { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; background: #f7f8fb; color: #1a2233;
+           font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    h1 { font-size: 30px; margin: 0 0 4px; }
+    h2 { font-size: 20px; margin: 32px 0 8px; }
+    p, li { margin: 0 0 10px; }
+    .date { color: #55617a; margin-bottom: 28px; }
+    a { color: #1a56c4; }
+    code { background: #e8ecf4; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Spot Showdown — Privacy Policy</h1>
+  <p class="date">Effective date: 11 December 2026</p>
 
-**Effective Date:** 11/22/26
+  <p>Spot Showdown (the "Application") is a free, ad-supported pixel-art football game
+     provided by Husam (the "Service Provider"). This policy explains what the Application
+     stores, what it sends, and the choices you have. It applies to the Android app and to
+     the web build.</p>
 
-This privacy policy applies to the Spot Showdown app (hereby referred to as "Application") for mobile devices that was created by Husam (hereby referred to as "Service Provider") as a Free, ad-supported service. This service is provided "AS IS".
+  <h2>Data kept on your device</h2>
+  <p>Game progress, trophies, career stats, settings, player names, shirt numbers and kit
+     choices are stored only on your device (Android SharedPreferences, or browser
+     localStorage for the web build). The Application has no accounts or sign-in.</p>
+  <p>You can export a backup file at any time from Settings. That file is written to a
+     location you choose and is never sent to the Service Provider. Importing a backup reads
+     only the file you select.</p>
 
-## Information Collection and Use
-The Application does not collect or transmit any personally identifiable information directly to the Service Provider's servers. Game progress, settings, and generated backups are stored locally on your device. 
+  <h2>Online play</h2>
+  <p>Online modes connect to the multiplayer relay at
+     <code>wss://spot-showdown-relay.onrender.com</code> over an encrypted WebSocket
+     connection. The connection is made only after you choose an online mode.</p>
+  <p>The relay receives the display name, shirt number and kit you selected, the room code,
+     your in-match choices, and emotes. Names, numbers and kits are shown to your opponent;
+     for public rooms they are also shown in the Open Games list. Room state, including those
+     display names, exists only in memory while the room is open and is deleted when the room
+     closes or the relay restarts. The Service Provider does not create player profiles,
+     store match history, or keep a chat log. The hosting provider may record short-lived
+     connection metadata, such as IP addresses, for security and rate limiting.</p>
 
-However, the Application utilizes third-party services that may collect information used to identify you, provide advertisements, or enable gaming features.
+  <h2>Advertising</h2>
+  <p>The Application shows a banner ad through Google AdMob (Google Mobile Ads). Google may
+     collect and share:</p>
+  <ul>
+    <li>your device's IP address, which may be used to estimate general location;</li>
+    <li>app interactions, such as launches, taps and ad views;</li>
+    <li>diagnostic data, such as crash logs, launch time, hang rate and energy usage;</li>
+    <li>device and account identifiers, such as the Android advertising ID and app set ID.</li>
+  </ul>
+  <p>This data is used for advertising, analytics and fraud prevention, and is encrypted in
+     transit. See Google's privacy policy at
+     <a href="https://policies.google.com/privacy">policies.google.com/privacy</a> and the
+     AdMob data disclosure at
+     <a href="https://support.google.com/admob/answer/6128543">support.google.com/admob/answer/6128543</a>.</p>
+  <p>In the EEA, the UK and Switzerland, a Google-certified consent message is shown before
+     personalized ads are requested. You can decline personalized ads and still play. To
+     change or withdraw a choice, clear the Application's data in Android settings; the
+     consent message will appear again on the next launch. You can also reset or delete your
+     advertising ID in Android settings.</p>
 
-### Third-Party Services
-The Application uses the following third-party services that have their own Privacy Policies:
-* **Google Play Services:** [https://policies.google.com/privacy](https://policies.google.com/privacy)
-* **AdMob (Google Mobile Ads):** [https://support.google.com/admob/answer/6128543](https://support.google.com/admob/answer/6128543)
-* **Google Play Games Services:** [https://policies.google.com/privacy](https://policies.google.com/privacy)
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Internet</strong> — to load ads and, only when you choose an online mode, to
+        reach the multiplayer relay.</li>
+    <li><strong>Vibration</strong> — haptic feedback during play.</li>
+  </ul>
+  <p>The Application does not request location, camera, microphone, contacts, or access to
+     your files beyond the backup file you explicitly choose.</p>
 
-These third-party providers may collect data such as your device's IP address, device identifiers (like Android Advertising ID), and usage data to serve personalized ads and provide multiplayer or leaderboard features.
+  <h2>Children</h2>
+  <p>The Application is not directed to children under 13. The Service Provider does not
+     knowingly collect personal information from children under 13. If you believe a child
+     has provided information through the Application, contact the Service Provider so it can
+     be removed.</p>
 
-## Local Data Storage and Backups
-The Application stores game progress and settings locally on your device. The Application also provides a feature allowing you to export and save a backup of your game data as a local file. This file remains on your device or in your personal cloud storage (if you choose to share it there) and is never transmitted to the Service Provider.
+  <h2>Retention</h2>
+  <p>Data on your device remains until you clear it in Settings or uninstall the Application.
+     Data on the relay is deleted when the room closes or the relay restarts. Ad-related data
+     is retained by Google according to Google's policies.</p>
 
-## Permissions
-The Application requires certain device permissions to function correctly:
-* **Internet:** Required to load advertisements from AdMob and connect to Google Play Games Services.
-* **Vibration:** Used to provide haptic feedback during gameplay.
+  <h2>Changes</h2>
+  <p>This policy may be updated. Changes are posted on this page with a new effective date.</p>
 
-## Children’s Privacy
-These Services do not address anyone under the age of 13. The Service Provider does not knowingly collect personally identifiable information from children under 13 years of age. In the case the Service Provider discovers that a child under 13 has provided personal information (via third-party services), the Service Provider will take necessary actions. If you are a parent or guardian and you are aware that your child has provided personal information, please contact the Service Provider so that necessary actions will be able to be taken.
-
-## Changes to This Privacy Policy
-The Service Provider may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. The Service Provider will notify you of any changes by posting the new Privacy Policy on this page.
-
-## Contact Us
-If you have any questions or suggestions about this Privacy Policy, do not hesitate to contact the Service Provider at: https://github.com/HusamG86
+  <h2>Contact</h2>
+  <p>Questions about this policy or your data:
+     <a href="mailto:0hossam0@gmail.com">0hossam0@gmail.com</a>.</p>
+</body>
+</html>

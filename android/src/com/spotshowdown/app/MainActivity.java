@@ -35,6 +35,7 @@ import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.OutputStream;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 
 @SuppressWarnings("all")
@@ -89,6 +90,7 @@ public class MainActivity extends Activity {
         rootLayout.addView(web, webParams);
         setContentView(rootLayout);
         hideSystemUi();
+        requestAdsWithConsent();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -102,9 +104,6 @@ public class MainActivity extends Activity {
     private View createAdBanner() {
         // First try loading Google Mobile Ads SDK dynamically if available
         try {
-            Class<?> mobileAdsClass = Class.forName("com.google.android.gms.ads.MobileAds");
-            mobileAdsClass.getMethod("initialize", Context.class).invoke(null, this);
-
             Class<?> adViewClass = Class.forName("com.google.android.gms.ads.AdView");
             Object adView = adViewClass.getConstructor(Context.class).newInstance(this);
 
@@ -115,50 +114,66 @@ public class MainActivity extends Activity {
             // User's Real Google AdMob Banner Ad Unit ID
             adViewClass.getMethod("setAdUnitId", String.class).invoke(adView, "ca-app-pub-7760735354454539/4200295882");
 
-            Class<?> adRequestBuilderClass = Class.forName("com.google.android.gms.ads.AdRequest$Builder");
-            Object builder = adRequestBuilderClass.getConstructor().newInstance();
-            Object adRequest = adRequestBuilderClass.getMethod("build").invoke(builder);
-
-            Class<?> adRequestClass = Class.forName("com.google.android.gms.ads.AdRequest");
-            adViewClass.getMethod("loadAd", adRequestClass).invoke(adView, adRequest);
-
             return (View) adView;
         } catch (Exception e) {
-            Log.i(TAG, "Native Google Mobile Ads SDK not bundled; using Google Ad web container fallback", e);
+            // No banner beats a non-AdMob creative: AdSense is not permitted inside apps.
+            Log.i(TAG, "Google Mobile Ads SDK unavailable; continuing without a banner", e);
+            return null;
         }
+    }
 
-        // Fallback: Create web-based Google Ad banner container using publisher ID ca-pub-7760735354454539
-        WebView adWeb = new WebView(this);
-        adWeb.setBackgroundColor(Color.rgb(8, 12, 28));
-        WebSettings s = adWeb.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        adWeb.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
-                    startActivity(intent);
-                } catch (Exception ignored) {}
-                return true;
-            }
-        });
+    // Google's UMP asks EEA/UK/Swiss users for consent before any ad request. The SDK is
+    // reflected so build-apk.sh (no Gradle dependencies) still compiles; a missing jar just
+    // means ads load without a form, exactly as before.
+    private void requestAdsWithConsent() {
+        if (adViewInstance == null) return;
+        try {
+            ClassLoader loader = getClassLoader();
+            Class<?> userMessaging = Class.forName("com.google.android.ump.UserMessagingPlatform");
+            Class<?> infoClass = Class.forName("com.google.android.ump.ConsentInformation");
+            Class<?> builderClass = Class.forName("com.google.android.ump.ConsentRequestParameters$Builder");
+            Object params = builderClass.getMethod("build").invoke(builderClass.getConstructor().newInstance());
+            Object consentInfo = userMessaging.getMethod("getConsentInformation", Context.class).invoke(null, this);
+            Class<?> successClass = Class.forName("com.google.android.ump.ConsentInformation$OnConsentInfoUpdateSuccessListener");
+            Class<?> failureClass = Class.forName("com.google.android.ump.ConsentInformation$OnConsentInfoUpdateFailureListener");
+            Object onSuccess = Proxy.newProxyInstance(loader, new Class<?>[]{successClass},
+                    (proxy, method, args) -> { showConsentForm(userMessaging); return null; });
+            Object onFailure = Proxy.newProxyInstance(loader, new Class<?>[]{failureClass},
+                    (proxy, method, args) -> { loadBannerAd(); return null; });
+            infoClass.getMethod("requestConsentInfoUpdate", Activity.class, params.getClass(), successClass, failureClass)
+                    .invoke(consentInfo, this, params, onSuccess, onFailure);
+        } catch (Throwable t) {
+            Log.i(TAG, "Consent platform unavailable; loading ads directly", t);
+            loadBannerAd();
+        }
+    }
 
-        String html = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1.0'>"
-                + "<style>"
-                + "body { margin: 0; padding: 0; background-color: #080c1c; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; font-family: -apple-system, sans-serif; }"
-                + "</style>"
-                + "<script async src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7760735354454539' crossorigin='anonymous'></script>"
-                + "</head><body>"
-                + "<ins class='adsbygoogle'"
-                + "     style='display:inline-block;width:320px;height:50px'"
-                + "     data-ad-client='ca-pub-7760735354454539'"
-                + "     data-ad-slot='4200295882'></ins>"
-                + "<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>"
-                + "</body></html>";
+    private void showConsentForm(Class<?> userMessaging) {
+        try {
+            Class<?> listenerClass = Class.forName("com.google.android.ump.ConsentForm$OnConsentFormDismissedListener");
+            Object onDismissed = Proxy.newProxyInstance(getClassLoader(), new Class<?>[]{listenerClass},
+                    (proxy, method, args) -> { loadBannerAd(); return null; });
+            userMessaging.getMethod("loadAndShowConsentFormIfRequired", Activity.class, listenerClass)
+                    .invoke(null, this, onDismissed);
+        } catch (Throwable t) {
+            Log.i(TAG, "Consent form unavailable; loading ads directly", t);
+            loadBannerAd();
+        }
+    }
 
-        adWeb.loadDataWithBaseURL("https://google.com", html, "text/html", "UTF-8", null);
-        return adWeb;
+    private void loadBannerAd() {
+        if (adViewInstance == null) return;
+        try {
+            // Initialize only after consent so no ad signals leave the device before it.
+            Class<?> mobileAdsClass = Class.forName("com.google.android.gms.ads.MobileAds");
+            mobileAdsClass.getMethod("initialize", Context.class).invoke(null, this);
+            Class<?> adRequestClass = Class.forName("com.google.android.gms.ads.AdRequest");
+            Class<?> builderClass = Class.forName("com.google.android.gms.ads.AdRequest$Builder");
+            Object request = builderClass.getMethod("build").invoke(builderClass.getConstructor().newInstance());
+            adViewInstance.getClass().getMethod("loadAd", adRequestClass).invoke(adViewInstance, request);
+        } catch (Exception e) {
+            Log.i(TAG, "Could not load banner ad", e);
+        }
     }
 
     private void callAdViewMethod(String methodName) {
