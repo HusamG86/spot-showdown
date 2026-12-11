@@ -1,4 +1,4 @@
-# Spot Showdown — Play Console release pack (v1.9, versionCode 10)
+# Spot Showdown — Play Console release pack (v1.10, versionCode 11)
 
 Everything below is copy-paste ready for the Play Console. Values were checked
 against the built artifact, `android/AndroidManifest.xml` and
@@ -8,14 +8,14 @@ against the built artifact, `android/AndroidManifest.xml` and
 
 | Field | Value |
 | --- | --- |
-| Bundle | `dist/SpotShowdown-1.9.aab` |
-| SHA-256 | `3dc9918ccb7632e9a8be658623396a16133b72aa411a01e9daa099648a361fae` |
-| Version | 1.9 (versionCode 10) |
+| Bundle | `dist/SpotShowdown-1.10.aab` |
+| SHA-256 | `9e3caacd8aa470741cdfbbf1f099481c59c215a6eff74e49099dd20a1f2dd1c2` |
+| Version | 1.10 (versionCode 11) |
 | Package | `com.spotshowdown.app` |
 | minSdk / targetSdk | 26 / 36 |
 | Signing | Upload key `spotshowdown` in `keystore/spotshowdown.jks` |
 
-Do not upload `dist/SpotShowdown-1.9.apk`; new apps must ship an AAB. The APK
+Do not upload `dist/SpotShowdown-1.10.apk`; new apps must ship an AAB. The APK
 is only for sideload testing. The upload key must stay the same for every future
 release or Play App Signing rejects the bundle.
 
