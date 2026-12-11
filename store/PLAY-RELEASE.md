@@ -145,6 +145,7 @@ deletion URL is required because there are no accounts.
 ### Other declarations
 | Item | Answer |
 | --- | --- |
+| App access | **All functionality is available without special access** — no login, no credentials |
 | Government app | No |
 | Financial features | No |
 | Health | No |
